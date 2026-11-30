@@ -1,5 +1,6 @@
 import connections from "@/configs/connections";
 import axios from "axios";
+import router from "@/router";
 
 export const coreModule = {
     state:() => ({
@@ -27,11 +28,20 @@ export const coreModule = {
         },
         // eslint-disable-next-line no-unused-vars
         async doRefresh({state, commit}){
-            console.log('Start requesting new pare of tokens')
-            const result = await axios.get(`${connections.baseURL}/auth/refresh?XDEBUG_SESSION_START=PHPSTORM`, { withCredentials: true })
-            console.log('Finish requesting new pare of tokens')
-            commit('SET_ACCESS_TOKEN', {access: result.data})
-            console.log('Finish setting storage!')
+            try {
+                console.log('Start requesting new pare of tokens')
+                const result = await axios.get(`${connections.baseURL}/auth/refresh?XDEBUG_SESSION_START=PHPSTORM`, { withCredentials: true })
+                console.log('Finish requesting new pare of tokens')
+                commit('SET_ACCESS_TOKEN', {access: result.data})
+                console.log('Finish setting storage!')
+            }catch (error){
+                if (error.response){
+                    if(error.response.status === 401) {
+                        router.push({ name: 'core.authenticate' });
+                    }
+                }
+            }
+
         }
     },
     namespaced: true
