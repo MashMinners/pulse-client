@@ -52,7 +52,7 @@
 
             <!-- Таймер -->
             <div class="flex justify-content-center mt-2">
-              <prime-knob v-model="timerCount" :max="60" size="120" />
+              <prime-knob v-model="timerCount" :max="10" size="120" />
             </div>
             <p class="text-center text-color-secondary text-sm m-0">
               Автоматический переход через {{ timerCount }} сек.
@@ -84,7 +84,7 @@ export default {
   data() {
     return {
       timerEnabled: false,
-      timerCount: 60
+      timerCount: 10
     }
   },
   methods: {
@@ -98,7 +98,7 @@ export default {
     start(){
       this.pauseTimer();
       setTimeout(() => {
-        this.timerCount = 60;
+        this.timerCount = 10;
       }, 500);
       this.$router.push('/info');
     },
