@@ -174,16 +174,28 @@
             </prime-tab-panels>
           </prime-tabs>
         </div>
+      </template>
+    </prime-card>
 
-        <!-- НИЖНЯЯ ЧАСТЬ: Таблица сотрудников (вне табов) -->
+    <prime-card class="w-full shadow-2 border-round mt-3">
+      <template #title>
+        <div class="flex align-items-center justify-content-between w-full px-2">
+          <div class="flex align-items-center gap-2">
+            <i class="pi pi-users text-primary text-2xl"></i>
+            <span class="text-xl font-bold">Все сотрудники учреждения</span>
+          </div>
+          <span class="text-sm text-color-secondary">Актуально на сегодня</span>
+        </div>
+      </template>
+
+      <template #content>
         <div class="grid w-full m-0 align-items-start">
           <div class="col-12 p-2">
             <div class="border-round surface-50 border-1 surface-border p-3 flex flex-column">
-              <div class="flex align-items-center gap-2 mb-3 px-1">
+              <!--<div class="flex align-items-center gap-2 mb-3 px-1">
                 <i class="pi pi-users text-primary"></i>
                 <span class="font-bold text-lg">Все сотрудники</span>
-              </div>
-
+              </div>-->
               <div class="flex-1">
                 <div v-if="getEmployeesWithRating.length !== 0">
                   <dashboard-main-employees-table :records="getEmployeesWithRating"></dashboard-main-employees-table>
@@ -195,9 +207,11 @@
             </div>
           </div>
         </div>
-
       </template>
     </prime-card>
+
+
+
   </div>
 </template>
 
