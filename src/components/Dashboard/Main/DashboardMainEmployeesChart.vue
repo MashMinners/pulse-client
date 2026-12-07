@@ -19,15 +19,21 @@ export default {
   },
   methods: {
     setChartData() {
-      const documentStyle = getComputedStyle(document.body);
+      //const documentStyle = getComputedStyle(document.body);
 
       return {
         labels: ['Положительные', 'Отрицательные'],
         datasets: [
           {
             data: [54, 46],
-            backgroundColor: [documentStyle.getPropertyValue('--p-green-500'), documentStyle.getPropertyValue('--p-red-500')],
-            hoverBackgroundColor: [documentStyle.getPropertyValue('--p-green-400'), documentStyle.getPropertyValue('--p-red-400')]
+            backgroundColor: [
+              '#4ade80', // мягкий зелёный (green-400)
+              '#fb7185'  // коралловый/розовый (rose-400) — выглядит благороднее чистого красного
+            ],
+            hoverBackgroundColor: [
+              '#22c55e', // green-500 при наведении
+              '#f43f5e'  // rose-500 при наведении
+            ],
           }
         ]
       };

@@ -12,16 +12,176 @@
       </template>
 
       <template #content>
-        <!-- Добавляем align-items-start, чтобы колонки не растягивались друг под друга -->
-        <div class="grid w-full m-0 align-items-start">
 
-          <!-- Левая колонка: Таблица -->
-          <div class="col-12 lg:col-6 p-2">
-            <!-- Убрали h-full. Контент растягивает колонку сам -->
+        <!-- ВЕРХНЯЯ ЧАСТЬ: Табы с виджетами и диаграммой -->
+        <div class="mb-4">
+          <prime-tabs value="week" lazy>
+            <prime-tab-list>
+              <prime-tab value="week">Неделя</prime-tab>
+              <prime-tab value="month">Месяц</prime-tab>
+              <prime-tab value="all">За все время</prime-tab>
+            </prime-tab-list>
+
+            <prime-tab-panels>
+              <!-- Вкладка: Неделя -->
+              <prime-tab-panel value="week">
+                <div class="grid w-full m-0 mt-2">
+
+                  <!-- Карточка 1: Лидеры (Зеленая) -->
+                  <div class="col-12 lg:col-6 p-2">
+                    <div class="surface-card border-round shadow-1 p-4 h-full border-left-3 border-green-500">
+                      <div class="flex align-items-center gap-2 mb-4">
+                        <div class="flex align-items-center justify-content-center bg-green-100 border-circle" style="width: 3rem; height: 3rem;">
+                          <i class="pi pi-thumbs-up text-green-600 text-xl"></i>
+                        </div>
+                        <div class="flex flex-column">
+                          <span class="font-bold text-xl text-green-700">Лидеры по отзывам</span>
+                        </div>
+                      </div>
+
+                      <div class="flex flex-column gap-3">
+                        <div
+                            v-for="(emp, index) in topLiked"
+                            :key="emp.employeeId"
+                            class="flex align-items-center justify-content-between p-2 border-round surface-50 hover:surface-100 transition-colors transition-duration-150 border-1 surface-border"
+                        >
+                          <div class="flex align-items-center gap-3">
+                            <!-- Номер места -->
+                            <span class="font-bold text-lg text-green-600 w-2rem text-center">{{ index + 1 }}</span>
+
+                            <!-- СРЕДНЯЯ АВАТАРКА (36px) -->
+                            <prime-avatar
+                                :image="`/avatars/${emp.employeePhoto}`"
+                                shape="circle"
+                                style="width: 48px; height: 48px;"
+                                class="shadow-1 border-1 surface-border"
+                            />
+
+                            <div class="flex flex-column">
+                              <!-- Вернул стандартный размер шрифта -->
+                              <span class="font-bold text-900">{{ emp.employeeFullName }}</span>
+                              <span class="text-xs text-color-secondary">Отличная работа</span>
+                            </div>
+                          </div>
+
+                          <!-- Кнопка -->
+                          <prime-button
+                              severity="success"
+                              outlined
+                              rounded
+                              class="p-button-sm px-3"
+                              @click="goToEmployeeReviews(emp.employeeId)"
+                              v-tooltip.top="'Положительные отзывы'"
+                          >
+                            <i class="pi pi-thumbs-up mr-1"></i>
+                            <span class="font-bold">{{ emp.employeePositiveRatingCount }}</span>
+                          </prime-button>
+                        </div>
+
+                        <div v-if="topLiked.length === 0" class="text-center text-color-secondary p-3">
+                          Нет данных
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Карточка 2: Зона риска (Красная) -->
+                  <div class="col-12 lg:col-6 p-2">
+                    <div class="surface-card border-round shadow-1 p-4 h-full border-left-3 border-red-500">
+                      <div class="flex align-items-center gap-2 mb-4">
+                        <div class="flex align-items-center justify-content-center bg-red-100 border-circle" style="width: 3rem; height: 3rem;">
+                          <i class="pi pi-thumbs-down text-red-600 text-xl"></i>
+                        </div>
+                        <div class="flex flex-column">
+                          <span class="font-bold text-xl text-red-700">Зона риска</span>
+                        </div>
+                      </div>
+
+                      <div class="flex flex-column gap-3">
+                        <div
+                            v-for="(emp, index) in topDisliked"
+                            :key="emp.employeeId"
+                            class="flex align-items-center justify-content-between p-2 border-round surface-50 hover:surface-100 transition-colors transition-duration-150 border-1 surface-border"
+                        >
+                          <div class="flex align-items-center gap-3">
+                            <!-- Номер места -->
+                            <span class="font-bold text-lg text-red-600 w-2rem text-center">{{ index + 1 }}</span>
+
+                            <!-- СРЕДНЯЯ АВАТАРКА (36px) -->
+                            <prime-avatar
+                                :image="`/avatars/${emp.employeePhoto}`"
+                                shape="circle"
+                                style="width: 48px; height: 48px;"
+                                class="shadow-1 border-1 surface-border"
+                            />
+
+                            <div class="flex flex-column">
+                              <span class="font-bold text-900">{{ emp.employeeFullName }}</span>
+                              <span class="text-xs text-color-secondary">Есть замечания</span>
+                            </div>
+                          </div>
+
+                          <!-- Кнопка -->
+                          <prime-button
+                              severity="danger"
+                              outlined
+                              rounded
+                              class="p-button-sm px-3"
+                              @click="goToEmployeeReviews(emp.employeeId)"
+                              v-tooltip.top="'Отрицательные отзывы'"
+                          >
+                            <i class="pi pi-thumbs-down mr-1"></i>
+                            <span class="font-bold">{{ emp.employeeNegativeRatingCount }}</span>
+                          </prime-button>
+                        </div>
+
+                        <div v-if="topDisliked.length === 0" class="text-center text-color-secondary p-3">
+                          Нет данных
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Диаграмма под виджетами -->
+                <div class="border-round surface-0 border-1 surface-border p-3 flex flex-column mt-3">
+                  <div class="flex align-items-center gap-2 mb-3 px-1">
+                    <i class="pi pi-chart-pie text-primary"></i>
+                    <span class="font-bold text-lg">Графики и диаграммы</span>
+                  </div>
+
+                  <div class="flex align-items-center justify-content-center flex-wrap gap-3">
+                    <dashboard-main-employees-chart class="w-full"></dashboard-main-employees-chart>
+                  </div>
+                </div>
+              </prime-tab-panel>
+
+              <!-- Вкладка: Месяц (копия для примера) -->
+              <prime-tab-panel value="month">
+                <!-- Сюда нужно вставить те же виджеты и диаграмму, но с другими данными -->
+                <div class="text-center p-4 text-color-secondary border-round border-1 surface-border">
+                  Данные за месяц (виджеты и диаграмма)
+                </div>
+              </prime-tab-panel>
+
+              <!-- Вкладка: За все время (копия для примера) -->
+              <prime-tab-panel value="all">
+                <!-- Сюда нужно вставить те же виджеты и диаграмму, но с другими данными -->
+                <div class="text-center p-4 text-color-secondary border-round border-1 surface-border">
+                  Данные за все время (виджеты и диаграмма)
+                </div>
+              </prime-tab-panel>
+            </prime-tab-panels>
+          </prime-tabs>
+        </div>
+
+        <!-- НИЖНЯЯ ЧАСТЬ: Таблица сотрудников (вне табов) -->
+        <div class="grid w-full m-0 align-items-start">
+          <div class="col-12 p-2">
             <div class="border-round surface-50 border-1 surface-border p-3 flex flex-column">
               <div class="flex align-items-center gap-2 mb-3 px-1">
                 <i class="pi pi-users text-primary"></i>
-                <span class="font-bold text-lg">Сотрудники</span>
+                <span class="font-bold text-lg">Все сотрудники</span>
               </div>
 
               <div class="flex-1">
@@ -34,59 +194,31 @@
               </div>
             </div>
           </div>
-
-          <!-- Правая колонка: График -->
-          <div class="col-12 lg:col-6 p-2">
-            <!-- Убрали h-full. Блок графика теперь по своему контенту -->
-            <div class="border-round surface-50 border-1 surface-border p-3 flex flex-column">
-              <div class="flex align-items-center gap-2 mb-3 px-1">
-                <i class="pi pi-chart-pie text-primary"></i>
-                <span class="font-bold text-lg">Соотношение отзывов</span>
-              </div>
-
-              <!-- Убрали flex-1, чтобы график не пытался занять всю высоту -->
-              <div class="flex align-items-center justify-content-center">
-                <dashboard-main-employees-chart class="w-full"></dashboard-main-employees-chart>
-                <dashboard-main-employees-chart class="w-full"></dashboard-main-employees-chart>
-              </div>
-            </div>
-
-            <!-- Сюда можно добавить новый модуль, он будет прямо под графиком -->
-            <!-- Блок «Топ отзывов за месяц» -->
-            <div class="mt-3 border-round surface-50 border-1 surface-border p-3 flex flex-column">
-              <div class="flex align-items-center gap-2 mb-3 px-1">
-                <i class="pi pi-star-fill text-primary"></i>
-                <span class="font-bold text-lg">Топ отзывов за месяц</span>
-              </div>
-
-              <div class="flex align-items-center justify-content-center">
-                <!-- Здесь будет ваш контент -->
-                <span>Новый модуль</span>
-              </div>
-            </div>
-          </div>
-
         </div>
+
       </template>
     </prime-card>
   </div>
 </template>
 
 <script>
-import {mapGetters} from "vuex";
+import { mapGetters, mapActions } from "vuex";
 import DashboardMainEmployeesTable from "@/components/Dashboard/Main/DashboardMainEmployeesTable";
 import DashboardMainEmployeesChart from "@/components/Dashboard/Main/DashboardMainEmployeesChart.vue";
-import {mapActions} from "vuex";
 
 export default {
   name: "DashboardMainTabs",
-  components: {DashboardMainEmployeesChart, DashboardMainEmployeesTable},
+  components: { DashboardMainEmployeesChart, DashboardMainEmployeesTable },
   methods: {
     ...mapActions({
       getEmployeesWithRatingAction: "dashboard/getEmployeesWithRatingAction"
     }),
-    getEmployees(){
-      this.getEmployeesWithRatingAction()
+    getEmployees() {
+      this.getEmployeesWithRatingAction();
+    },
+    goToEmployeeReviews(id){
+      //Здесь оформить переход на страницу с отзывами по ID сотрудника
+      this.$router.push('/dashboard/reviews/' + id);
     }
   },
   created() {
@@ -95,7 +227,24 @@ export default {
   computed: {
     ...mapGetters({
       getEmployeesWithRating: "dashboard/getEmployeesWithRating"
-    })
+    }),
+
+    // Топ по лайкам (сортируем по убыванию, берем 5)
+    // Приводим к числу через Number(), т.к. в данных строки
+    topLiked() {
+      return [...this.getEmployeesWithRating]
+          .filter(emp => Number(emp.employeePositiveRatingCount) > 0) // только те, у кого есть лайки
+          .sort((a, b) => Number(b.employeePositiveRatingCount) - Number(a.employeePositiveRatingCount))
+          .slice(0, 5);
+    },
+
+    // Топ по дизлайкам (сортируем по убыванию, берем 5)
+    topDisliked() {
+      return [...this.getEmployeesWithRating]
+          .filter(emp => Number(emp.employeeNegativeRatingCount) > 0) // только те, у кого есть дизлайки
+          .sort((a, b) => Number(b.employeeNegativeRatingCount) - Number(a.employeeNegativeRatingCount))
+          .slice(0, 5);
+    }
   }
 }
 </script>
