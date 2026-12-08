@@ -29,7 +29,9 @@ export const dashboardModule = {
             positiveByEmployee : [],
             negativeByEmployee : [],
             newByAll : []
-        }
+        },
+        topLiked:{},
+        topDisliked:{}
 
     }),
     getters: {
@@ -48,6 +50,13 @@ export const dashboardModule = {
         },
         getNegativeReviewsByEmployee(state){
             return state.reviews.negativeByEmployee
+        },
+        //RATING
+        getTopLiked(state){
+            return state.topLiked
+        },
+        getTopDisliked(state){
+            return state.topDisliked
         }
     },
     mutations: {
@@ -67,6 +76,12 @@ export const dashboardModule = {
         ['SET_NEGATIVE_REVIEWS_BY_EMPLOYEE'](state, reviews){
             state.reviews.negativeByEmployee = reviews
             console.log(reviews)
+        },
+        ['SET_TOP_LIKED_EMPLOYEES'](state, employees){
+            state.topLiked = employees
+        },
+        ['SET_TOP_DISLIKED_EMPLOYEES'](state, employees){
+            state.topDisliked = employees
         }
     },
     actions: {
@@ -117,6 +132,78 @@ export const dashboardModule = {
             const params = {employeeId: employeeId}
             const response = await axios.get(`${connections.baseURL}/dashboard/reviews/negative`,{params});
             commit('SET_NEGATIVE_REVIEWS_BY_EMPLOYEE', response.data);
+        },
+        // eslint-disable-next-line no-unused-vars
+        async getTopLikedEmployeesAction({state, commit}, period) {
+            try {
+                const token = store.getters['core/accessToken'];
+                const response = await axios.get(`${connections.baseURL}/dashboard/main/top/liked?XDEBUG_SESSION_START=PHPSTORM`,
+                    {
+                        withCredentials: true,
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                        params: { period }
+                    }
+                );
+                commit('SET_TOP_LIKED_EMPLOYEES', response.data);
+            }catch (error){
+                if (error.response){
+                    if (error.response.status === 400) {
+                        console.warn('Токен невалиден или не расшифрован:', error.response);
+                        //localStorage.removeItem('JWT');
+                        //localStorage.removeItem('Refresh');
+                        if (router.currentRoute.value.name !== 'core.authenticate') {
+                            router.push({ name: 'core.authenticate' });
+                        }
+                    }
+                    else if(error.response.status === 401) {
+                        console.warn('Токен не найден:', error.response);
+                    }
+                }else if (error.request) {
+                    // Запрос ушёл, но ответа нет (сеть, таймаут)
+                    console.error('Нет ответа от сервера:', error.request);
+                }else {
+                    // Ошибка на этапе настройки запроса
+                    console.error('Ошибка запроса:', error.message);
+                }
+            }
+        },
+        // eslint-disable-next-line no-unused-vars
+        async getTopDislikedEmployeesAction({state, commit}, period) {
+            try {
+                const token = store.getters['core/accessToken'];
+                const response = await axios.get(`${connections.baseURL}/dashboard/main/top/disliked`,
+                    {
+                        withCredentials: true,
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                        params: { period }
+                    }
+                );
+                commit('SET_TOP_DISLIKED_EMPLOYEES', response.data);
+            }catch (error){
+                if (error.response){
+                    if (error.response.status === 400) {
+                        console.warn('Токен невалиден или не расшифрован:', error.response);
+                        //localStorage.removeItem('JWT');
+                        //localStorage.removeItem('Refresh');
+                        if (router.currentRoute.value.name !== 'core.authenticate') {
+                            router.push({ name: 'core.authenticate' });
+                        }
+                    }
+                    else if(error.response.status === 401) {
+                        console.warn('Токен не найден:', error.response);
+                    }
+                }else if (error.request) {
+                    // Запрос ушёл, но ответа нет (сеть, таймаут)
+                    console.error('Нет ответа от сервера:', error.request);
+                }else {
+                    // Ошибка на этапе настройки запроса
+                    console.error('Ошибка запроса:', error.message);
+                }
+            }
         },
     },
     namespaced: true
