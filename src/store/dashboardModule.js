@@ -30,8 +30,17 @@ export const dashboardModule = {
             negativeByEmployee : [],
             newByAll : []
         },
-        topLiked:{},
-        topDisliked:{}
+        topLiked: {
+            week: [],
+            month: [],
+            all: [],
+        },
+        topDisliked: {
+            week: [],
+            month: [],
+            all: [],
+        },
+        ratingLoaded: false,
 
     }),
     getters: {
@@ -52,12 +61,9 @@ export const dashboardModule = {
             return state.reviews.negativeByEmployee
         },
         //RATING
-        getTopLiked(state){
-            return state.topLiked
-        },
-        getTopDisliked(state){
-            return state.topDisliked
-        }
+        getTopLiked: (state) => (period) => state.topLiked[period] ?? [],
+        getTopDisliked: (state) => (period) => state.topDisliked[period] ?? [],
+        getRatingLoaded: (state) => state.ratingLoaded,
     },
     mutations: {
         ['SET_EMPLOYEES_WITH_RATING'](state, employees){
@@ -77,12 +83,15 @@ export const dashboardModule = {
             state.reviews.negativeByEmployee = reviews
             console.log(reviews)
         },
-        ['SET_TOP_LIKED_EMPLOYEES'](state, employees){
-            state.topLiked = employees
+        ['SET_TOP_LIKED_EMPLOYEES'](state, { period, employees }) {
+            state.topLiked[period] = employees;
         },
-        ['SET_TOP_DISLIKED_EMPLOYEES'](state, employees){
-            state.topDisliked = employees
-        }
+        ['SET_TOP_DISLIKED_EMPLOYEES'](state, { period, employees }) {
+            state.topDisliked[period] = employees;
+        },
+        ['SET_RATING_LOADED'](state, value) {
+            state.ratingLoaded = value;
+        },
     },
     actions: {
         // eslint-disable-next-line no-unused-vars
@@ -146,7 +155,7 @@ export const dashboardModule = {
                         params: { period }
                     }
                 );
-                commit('SET_TOP_LIKED_EMPLOYEES', response.data);
+                commit('SET_TOP_LIKED_EMPLOYEES', { period, employees: response.data });
             }catch (error){
                 if (error.response){
                     if (error.response.status === 400) {
@@ -182,7 +191,7 @@ export const dashboardModule = {
                         params: { period }
                     }
                 );
-                commit('SET_TOP_DISLIKED_EMPLOYEES', response.data);
+                commit('SET_TOP_DISLIKED_EMPLOYEES', { period, employees: response.data });
             }catch (error){
                 if (error.response){
                     if (error.response.status === 400) {
@@ -204,6 +213,17 @@ export const dashboardModule = {
                     console.error('Ошибка запроса:', error.message);
                 }
             }
+        },
+        async loadAllRatingPeriodsAction({ dispatch, commit }) {
+            commit('SET_RATING_LOADED', false);
+            const periods = ['week', 'month', 'all'];
+            await Promise.all(
+                periods.flatMap((period) => [
+                    dispatch('getTopLikedEmployeesAction', period),
+                    dispatch('getTopDislikedEmployeesAction', period),
+                ])
+            );
+            commit('SET_RATING_LOADED', true);
         },
     },
     namespaced: true

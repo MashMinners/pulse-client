@@ -8,7 +8,7 @@
 
 <script>
 
-import DashboardMainTabs from "@/components/Dashboard/Main/DashboardMainTabs.vue";
+import DashboardMainTabs from "@/components/Dashboard/Main/DashboardMain.vue";
 
 export default {
   name: "DashboardMainPageView",
